@@ -37,22 +37,34 @@ const likePost = async (req, res) => {
         const { id } = req.params;
         const { userId, username } = req.body;
 
+        console.log(`Like request for post ${id} by user ${userId} (${username})`);
+
         const post = await Post.findById(id);
-        if (!post) return res.status(404).json({ message: 'Post not found' });
+        if (!post) {
+            console.log('Post not found');
+            return res.status(404).json({ message: 'Post not found' });
+        }
+
+        // Ensure likes array exists
+        if (!post.likes) post.likes = [];
 
         const alreadyLiked = post.likes.find(like => like.userId.toString() === userId);
 
         if (alreadyLiked) {
             // Unlike
+            console.log('Unliking post');
             post.likes = post.likes.filter(like => like.userId.toString() !== userId);
         } else {
             // Like
+            console.log('Liking post');
             post.likes.push({ userId, username });
         }
 
         await post.save();
+        console.log('Post saved with new likes count:', post.likes.length);
         res.status(200).json(post);
     } catch (error) {
+        console.error('Error in likePost:', error);
         res.status(500).json({ message: 'Error updating likes', error: error.message });
     }
 };
@@ -62,6 +74,8 @@ const commentPost = async (req, res) => {
         const { id } = req.params;
         const { userId, username, text } = req.body;
 
+        console.log(`Comment request for post ${id} by user ${userId}: ${text}`);
+
         if (!text) return res.status(400).json({ message: 'Comment text is required' });
 
         const post = await Post.findById(id);
@@ -70,8 +84,11 @@ const commentPost = async (req, res) => {
         post.comments.push({ userId, username, text });
         await post.save();
 
+        console.log('Comment saved. Total comments:', post.comments.length);
+
         res.status(200).json(post);
     } catch (error) {
+        console.error('Error in commentPost:', error);
         res.status(500).json({ message: 'Error adding comment', error: error.message });
     }
 };
