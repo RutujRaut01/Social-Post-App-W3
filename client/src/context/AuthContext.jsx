@@ -10,7 +10,9 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     // Set base URL for axios
-    axios.defaults.baseURL = 'http://localhost:5000/api';
+    // Use environment variable if available, otherwise default to localhost (for local dev without .env)
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+    axios.defaults.baseURL = apiUrl;
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
